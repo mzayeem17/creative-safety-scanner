@@ -98,6 +98,14 @@ async def scan_async(
     to check against (a demo creative uses the synthetic demo list when none is given).
     """
     c = load_creative(creative) if isinstance(creative, str) else creative
+    if c.kind in ("html", "tag"):
+        if not c.source.strip():
+            raise ValueError(f"{c.name} is empty, so there is nothing to scan.")
+        garbled = c.source.count("\ufffd") + c.source.count("\x00")
+        if garbled > len(c.source) / 20:
+            raise ValueError(f"{c.name} looks like a binary file, not creative HTML or an ad tag.")
+        if "<" not in c.source:
+            raise ValueError(f"{c.name} has no markup: expected creative HTML, an ad tag or a URL.")
     own_http = http is None
     client = http or (demo_http(c.demo) if c.demo else httpx.Client(timeout=10))
     # Host names are looked up only on the real network: an injected or demo client serves made-up names.
