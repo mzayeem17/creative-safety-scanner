@@ -1,0 +1,90 @@
+{
+ "version": 1,
+ "name": "demo:clean",
+ "kind": "html",
+ "source_url": null,
+ "source_bytes": 460,
+ "duration_ms": 7561.9,
+ "clicked": true,
+ "offline": false,
+ "browser": "Chromium 159.0.8154.6 (headless)",
+ "requests": [
+  {
+   "url": "https://cdn.contoso-travel.example/banner-300x250.jpg",
+   "method": "GET",
+   "resource_type": "image",
+   "at_ms": 9.9,
+   "phase": "load",
+   "status": 200,
+   "bytes": 42066,
+   "mime": "image/jpeg",
+   "failed": null,
+   "redirected_from": null,
+   "top_frame": false
+  },
+  {
+   "url": "https://track.brightpath-ads.example/imp?c=contoso",
+   "method": "GET",
+   "resource_type": "image",
+   "at_ms": 10.4,
+   "phase": "load",
+   "status": 200,
+   "bytes": 101,
+   "mime": "image/gif",
+   "failed": null,
+   "redirected_from": null,
+   "top_frame": false
+  }
+ ],
+ "navigations": [],
+ "popups": [
+  {
+   "url": "https://click.brightpath-ads.example/c?to=contoso-travel",
+   "at_ms": 6059.8,
+   "phase": "click"
+  }
+ ],
+ "events": [],
+ "cpu": [
+  {
+   "at_ms": 1014.7,
+   "task_ms": 6.2
+  },
+  {
+   "at_ms": 2024.8,
+   "task_ms": 6.6
+  },
+  {
+   "at_ms": 3033.2,
+   "task_ms": 7.0
+  },
+  {
+   "at_ms": 4041.0,
+   "task_ms": 7.4
+  },
+  {
+   "at_ms": 5050.3,
+   "task_ms": 8.0
+  },
+  {
+   "at_ms": 6010.0,
+   "task_ms": 8.4
+  },
+  {
+   "at_ms": 7065.0,
+   "task_ms": 35.3
+  },
+  {
+   "at_ms": 7561.8,
+   "task_ms": 35.6
+  }
+ ],
+ "console_errors": [],
+ "chains": {
+  "https://click.brightpath-ads.example/c?to=contoso-travel": [
+   "https://click.brightpath-ads.example/c?to=contoso-travel",
+   "https://www.contoso-travel.example/winter-sun"
+  ]
+ },
+ "notes": []
+}

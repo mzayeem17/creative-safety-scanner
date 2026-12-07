@@ -1,0 +1,153 @@
+{
+ "version": 1,
+ "name": "demo:malicious",
+ "kind": "html",
+ "source_url": null,
+ "source_bytes": 1186,
+ "duration_ms": 7558.8,
+ "clicked": true,
+ "offline": false,
+ "browser": "Chromium 159.0.8154.6 (headless)",
+ "requests": [
+  {
+   "url": "http://pixel.shadyads.example/i.gif",
+   "method": "GET",
+   "resource_type": "image",
+   "at_ms": 10.0,
+   "phase": "load",
+   "status": 200,
+   "bytes": 101,
+   "mime": "image/gif",
+   "failed": null,
+   "redirected_from": null,
+   "top_frame": false
+  },
+  {
+   "url": "https://cdn.shadyads.example/loader.js",
+   "method": "GET",
+   "resource_type": "script",
+   "at_ms": 10.3,
+   "phase": "load",
+   "status": 200,
+   "bytes": 18086,
+   "mime": "application/javascript",
+   "failed": null,
+   "redirected_from": null,
+   "top_frame": false
+  },
+  {
+   "url": "http://192.168.1.1/cgi-bin/status",
+   "method": "GET",
+   "resource_type": "fetch",
+   "at_ms": 13.4,
+   "phase": "load",
+   "status": null,
+   "bytes": 0,
+   "mime": null,
+   "failed": "blocked: private network",
+   "redirected_from": null,
+   "top_frame": false
+  }
+ ],
+ "navigations": [
+  {
+   "url": "https://claim-prize-now.example/win?id=7731",
+   "at_ms": 1218.9,
+   "phase": "load",
+   "target": "top",
+   "how": "location"
+  }
+ ],
+ "popups": [
+  {
+   "url": "https://claim-prize-now.example/spin?src=banner",
+   "at_ms": 11.8,
+   "phase": "load"
+  },
+  {
+   "url": "https://click.brightpath-ads.example/c?to=fabrikam-prizes",
+   "at_ms": 6054.7,
+   "phase": "click"
+  }
+ ],
+ "events": [
+  {
+   "kind": "mixed-content",
+   "detail": "http://pixel.shadyads.example/i.gif",
+   "at_ms": 9.8,
+   "phase": "load",
+   "count": 1
+  },
+  {
+   "kind": "dialog",
+   "detail": "alert: Congratulations! Your device was selected. Tap OK to claim your prize.",
+   "at_ms": 12.0,
+   "phase": "load",
+   "count": 1
+  },
+  {
+   "kind": "permission",
+   "detail": "geolocation",
+   "at_ms": 12.9,
+   "phase": "load",
+   "count": 1
+  },
+  {
+   "kind": "mixed-content",
+   "detail": "http://192.168.1.1/cgi-bin/status",
+   "at_ms": 13.1,
+   "phase": "load",
+   "count": 1
+  }
+ ],
+ "cpu": [
+  {
+   "at_ms": 1016.1,
+   "task_ms": 8.4
+  },
+  {
+   "at_ms": 2025.8,
+   "task_ms": 11.7
+  },
+  {
+   "at_ms": 3035.9,
+   "task_ms": 12.1
+  },
+  {
+   "at_ms": 4045.6,
+   "task_ms": 12.5
+  },
+  {
+   "at_ms": 5055.5,
+   "task_ms": 13.1
+  },
+  {
+   "at_ms": 6012.3,
+   "task_ms": 13.5
+  },
+  {
+   "at_ms": 7063.5,
+   "task_ms": 31.7
+  },
+  {
+   "at_ms": 7558.8,
+   "task_ms": 31.9
+  }
+ ],
+ "console_errors": [],
+ "chains": {
+  "https://claim-prize-now.example/spin?src=banner": [
+   "https://claim-prize-now.example/spin?src=banner"
+  ],
+  "https://click.brightpath-ads.example/c?to=fabrikam-prizes": [
+   "https://click.brightpath-ads.example/c?to=fabrikam-prizes",
+   "https://go.shadyads.example/r?k=fp",
+   "https://claim-prize-now.example/landing"
+  ],
+  "https://claim-prize-now.example/win?id=7731": [
+   "https://claim-prize-now.example/win?id=7731",
+   "https://secure-login-verify.example/account"
+  ]
+ },
+ "notes": []
+}
