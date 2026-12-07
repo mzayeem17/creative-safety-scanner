@@ -12,13 +12,13 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
-import ipaddress
 import time
 from collections.abc import Mapping
 from typing import Any
 from urllib.parse import urlsplit
 
 from creative_safety_scanner.models import CpuSample, Event, InputKind, Navigation, Phase, Popup, Request, Trace
+from creative_safety_scanner.netguard import blocked_reason, is_public_ip
 
 #: The pretend publisher page. `.test` never resolves, and every request to it is answered from memory.
 ORIGIN = "https://publisher-sandbox.test"
@@ -119,15 +119,9 @@ _CLICK_TARGET = r"""
 
 
 def is_private_host(host: str) -> bool:
-    """True for localhost and literal private, loopback, link-local or reserved addresses."""
+    """True for localhost, local-network names and private, loopback, link-local or reserved addresses."""
     h = host.strip("[]").lower().rstrip(".")
-    if h in ("localhost", "") or h.endswith((".localhost", ".local", ".internal", ".lan", ".home.arpa")):
-        return True
-    try:
-        ip = ipaddress.ip_address(h)
-    except ValueError:
-        return False
-    return ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast or ip.is_unspecified
+    return blocked_reason(f"http://[{h}]/" if ":" in h else f"http://{h}/", resolve=None) is not None
 
 
 def _host(url: str) -> str:
@@ -185,6 +179,8 @@ async def render_async(
         "framed": kind != "url",  # an HTML creative is served by the harness, so its first load never gets here
     }
     by_request: dict[Any, Request] = {}
+    real_network = not offline and fake_web is None
+    looked_up: dict[str, bool] = {}
 
     def now() -> float:
         return float(round((time.monotonic() - state["t0"]) * 1000, 1))
@@ -274,7 +270,7 @@ async def render_async(
                         state["framed"] = True
                     elif url != frame_src:
                         trace.navigations.append(Navigation(url=url, at_ms=now(), phase=phase(), target="frame"))
-                if not allow_private and is_private_host(_host(url)):
+                if not allow_private and await private_target(url):
                     by_request[req] = _new_request(req, "blocked: private network")
                     await route_.abort("blockedbyclient")
                     return
@@ -287,6 +283,38 @@ async def render_async(
                     await route_.abort("blockedbyclient")
                     return
                 await route_.continue_()
+
+            async def private_target(url: str) -> bool:
+                """Is this URL on the local machine or network? Host names are looked up, once each."""
+                host = _host(url)
+                if is_private_host(host):
+                    return True
+                if not real_network or not host or host in looked_up:
+                    return looked_up.get(host, False)
+                try:
+                    infos = await asyncio.get_running_loop().getaddrinfo(host, None)
+                    looked_up[host] = any(not is_public_ip(str(info[4][0])) for info in infos)
+                except (OSError, UnicodeError):
+                    looked_up[host] = False  # does not resolve, so it reaches nothing
+                return looked_up[host]
+
+            async def route_socket(ws: Any) -> None:
+                # WebSockets do not pass through `route`, so without this they would slip past the
+                # offline switch and the private-network block, and would not be in the report at all.
+                url = str(ws.url)
+                if len(by_request) >= MAX_REQUESTS:
+                    await ws.close(code=1008, reason="blocked")
+                    return
+                rec = Request(url=url, method="GET", resource_type="websocket", at_ms=now(), phase=phase())
+                by_request[ws] = rec
+                if not allow_private and await private_target(url):
+                    rec.failed = "blocked: private network"
+                elif not real_network:
+                    rec.failed = "blocked: offline scan"
+                if rec.failed:
+                    await ws.close(code=1008, reason="blocked")
+                    return
+                ws.connect_to_server()
 
             def _new_request(req: Any, failed: str | None = None) -> Request:
                 prev = req.redirected_from
@@ -352,6 +380,7 @@ async def render_async(
 
             page = await context.new_page()
             await context.route("**/*", route)
+            await context.route_web_socket("**/*", route_socket)
             context.on("request", on_request)
             context.on("requestfinished", on_finished)
             context.on("requestfailed", on_failed)
