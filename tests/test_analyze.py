@@ -259,3 +259,14 @@ def test_click_urls_lists_what_to_follow() -> None:
 def test_source_url_is_listed_as_a_domain() -> None:
     r = run(trace(kind="url", source_url="https://tags.brightpath-ads.example/t.html", popups=[GOOD]))
     assert "source" in next(d for d in r.domains if d.domain == "brightpath-ads.example").roles
+
+
+def test_offline_and_unchecked_scans_say_so() -> None:
+    t = trace(
+        requests=[req("https://cdn.contoso-travel.example/a.js", failed="blocked: offline scan")],
+        offline=True,
+        clicked=True,
+    )
+    report = run(t, threats=None)
+    assert report.rating == "safe" and "Offline scan: nothing was loaded" in report.verdict
+    assert not any("checked against the lists" in n for n in report.notes)

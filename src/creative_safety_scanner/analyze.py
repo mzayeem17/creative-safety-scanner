@@ -56,6 +56,8 @@ _STATIC_COVERED = {
 # Things the sandbox settles one way or the other, so the source-only guess adds nothing.
 _STATIC_SETTLED = ("window-open-in-source", "navigation-in-source", "synthetic-click")
 
+_LANDING_NOTE = "The landing page was recorded but not opened."
+
 
 def _kb(n: float) -> str:
     return f"{n / 1024 / 1024:.1f} MB" if n >= 1024 * 1024 else f"{n / 1024:.0f} KB"
@@ -207,6 +209,11 @@ def analyze(
 
     findings.sort(key=lambda f: SEVERITY_ORDER[f.severity])
     block = _block(findings, domains, paths, redirect_targets, notes)
+    listed = check is not None and bool(check.lists)
+    tail = " Its domain was checked against the lists; the page itself was not looked at."
+    notes = [
+        n + (tail if listed else " The page itself was not looked at.") if n == _LANDING_NOTE else n for n in notes
+    ]
     report = Report(
         verdict="",
         ok=True,
@@ -586,10 +593,7 @@ def _check_trace(trace, add, seen, path, landing, redirect_targets, notes) -> To
             "Offline scan: no request was let out, so file sizes and anything loaded by a remote script are unknown."
         )
     if trace.clicked:
-        notes.append(
-            "The landing page was recorded but not opened. Its domain was checked against the lists; the page "
-            "itself was not looked at."
-        )
+        notes.append(_LANDING_NOTE)
     return totals
 
 
@@ -658,4 +662,6 @@ def _verdict(r: Report) -> tuple[str, Rating]:
     if warnings and first:
         return f"Needs review: {_n(warnings, 'warning')}. First: {first.message}", "review"
     extra = "" if r.mode != "static" else " This was a source-only scan."
+    if any(n.startswith("Offline scan") for n in r.notes):
+        extra += " Offline scan: nothing was loaded, so this covers the creative's own code only."
     return f"Looks safe: {size}, no forced redirects, pop-ups, heavy-ad or insecure-call problems.{extra}", "safe"
