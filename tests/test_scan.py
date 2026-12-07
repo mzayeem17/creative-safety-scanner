@@ -5,6 +5,7 @@ import pytest
 from creative_safety_scanner import ThreatChecker, load_creative, scan
 from creative_safety_scanner.demo import DEMOS, demo, demo_threats, demo_trace
 from creative_safety_scanner.sandbox import _blocked_target, _insecure_url, is_private_host, wrap_creative
+from creative_safety_scanner.scan import Creative
 
 from .conftest import BAD, codes, web
 
@@ -135,3 +136,16 @@ def test_sandbox_helpers() -> None:
     assert _blocked_target(msg) == "https://tds.fabrikam-ads.example/x" and _blocked_target("no url here") == "unknown"
     mixed = "Mixed Content: The page at 'https://publisher-sandbox.test/' was loaded over HTTPS, but requested an insecure element 'http://p.example/i.gif'."
     assert _insecure_url(mixed) == "http://p.example/i.gif" and _insecure_url("nothing") == ""
+
+
+def test_empty_binary_and_markup_free_creatives_are_not_called_safe(tmp_path: Path) -> None:
+    empty = tmp_path / "empty.html"
+    empty.write_text(" \n")
+    with pytest.raises(ValueError, match="is empty"):
+        scan(str(empty), static_only=True)
+    blob = tmp_path / "blob.html"
+    blob.write_bytes(bytes(range(128, 256)) * 8 + b"<a>")
+    with pytest.raises(ValueError, match="binary file"):
+        scan(str(blob), static_only=True)
+    with pytest.raises(ValueError, match="no markup"):
+        scan(Creative(name="words", kind="html", source="just some words"), static_only=True)
