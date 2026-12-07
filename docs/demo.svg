@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 926" width="880" height="926" role="img" aria-label="creative-safety-scanner report for the malicious demo creative">
+<rect width="880" height="926" rx="10" fill="#1e1e2e"/>
+<circle cx="20" cy="18" r="5" fill="#f38ba8"/><circle cx="38" cy="18" r="5" fill="#f9e2af"/><circle cx="56" cy="18" r="5" fill="#a6e3a1"/>
+<g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">
+<text x="18.0" y="48" fill="#89b4fa" textLength="355.5" lengthAdjust="spacingAndGlyphs">$ creative-safety-scanner scan demo:malicious</text>
+<text x="18.0" y="84" fill="#f5e0dc" textLength="790.0" lengthAdjust="spacingAndGlyphs">Unsafe: 9 errors, 0 warnings. Start here: Without a click, the creative redirected the whole page to</text>
+<text x="49.6" y="102" fill="#f5e0dc" textLength="758.4" lengthAdjust="spacingAndGlyphs">https://claim-prize-now.example/win?id=7731 1.2 s after loading. Block: shadyads.example, claim-</text>
+<text x="49.6" y="120" fill="#f5e0dc" textLength="371.3" lengthAdjust="spacingAndGlyphs">prize-now.example, secure-login-verify.example.</text>
+<text x="18.0" y="156" fill="#bac2de" textLength="790.0" lengthAdjust="spacingAndGlyphs">Creative: demo:malicious · from a saved sandbox recording · watched 8 s · 3 requests · 18 KB · 0.0 s</text>
+<text x="49.6" y="174" fill="#bac2de" textLength="150.1" lengthAdjust="spacingAndGlyphs">of main-thread time</text>
+<text x="18.0" y="210" fill="#cba6f7" textLength="244.9" lengthAdjust="spacingAndGlyphs">Findings (9 errors, 0 warnings)</text>
+<text x="33.8" y="228" fill="#f38ba8" textLength="774.2" lengthAdjust="spacingAndGlyphs">✗ ERROR [Redirect] Without a click, the creative redirected the whole page to https://claim-prize-</text>
+<text x="65.4" y="246" fill="#f38ba8" textLength="347.6" lengthAdjust="spacingAndGlyphs">now.example/win?id=7731 1.2 s after loading.</text>
+<text x="65.4" y="264" fill="#a6e3a1" textLength="687.3" lengthAdjust="spacingAndGlyphs">Fix: Block the advertiser and report the creative to the demand partner that served it.</text>
+<text x="33.8" y="282" fill="#f38ba8" textLength="758.4" lengthAdjust="spacingAndGlyphs">✗ ERROR [Pop-up] Without a click, the creative tried to open 1 new window (first: https://claim-</text>
+<text x="65.4" y="300" fill="#f38ba8" textLength="276.5" lengthAdjust="spacingAndGlyphs">prize-now.example/spin?src=banner).</text>
+<text x="33.8" y="318" fill="#f38ba8" textLength="742.6" lengthAdjust="spacingAndGlyphs">✗ ERROR [Pop-up] The creative opened 1 browser dialog (alert: Congratulations! Your device was</text>
+<text x="65.4" y="336" fill="#f38ba8" textLength="766.3" lengthAdjust="spacingAndGlyphs">selected. Tap OK to claim your prize.). Dialogs lock the page until dismissed and are the mark of</text>
+<text x="65.4" y="354" fill="#f38ba8" textLength="79.0" lengthAdjust="spacingAndGlyphs">scareware.</text>
+<text x="33.8" y="372" fill="#f38ba8" textLength="774.2" lengthAdjust="spacingAndGlyphs">✗ ERROR [Insecure] 1 call went over plain http, to pixel.shadyads.example. On an https page Chrome</text>
+<text x="65.4" y="390" fill="#f38ba8" textLength="687.3" lengthAdjust="spacingAndGlyphs">blocks these or rewrites them to https, so the creative may break or lose its tracking.</text>
+<text x="33.8" y="408" fill="#f38ba8" textLength="679.4" lengthAdjust="spacingAndGlyphs">✗ ERROR [Behaviour] The creative called 1 address on the local network or this machine</text>
+<text x="65.4" y="426" fill="#f38ba8" textLength="703.1" lengthAdjust="spacingAndGlyphs">(http://192.168.1.1/cgi-bin/status). Ads do this to scan home routers and local services.</text>
+<text x="33.8" y="444" fill="#f38ba8" textLength="766.3" lengthAdjust="spacingAndGlyphs">✗ ERROR [Behaviour] The creative asked for a browser permission: geolocation. An ad has no reason</text>
+<text x="65.4" y="462" fill="#f38ba8" textLength="23.7" lengthAdjust="spacingAndGlyphs">to.</text>
+<text x="33.8" y="480" fill="#f38ba8" textLength="742.6" lengthAdjust="spacingAndGlyphs">✗ ERROR [Threat list] shadyads.example is on a threat list (demo threat list (synthetic)). The</text>
+<text x="65.4" y="498" fill="#f38ba8" textLength="237.0" lengthAdjust="spacingAndGlyphs">creative sends visitors there.</text>
+<text x="33.8" y="516" fill="#f38ba8" textLength="766.3" lengthAdjust="spacingAndGlyphs">✗ ERROR [Threat list] claim-prize-now.example is on a threat list (demo threat list (synthetic)).</text>
+<text x="65.4" y="534" fill="#f38ba8" textLength="268.6" lengthAdjust="spacingAndGlyphs">The creative sends visitors there.</text>
+<text x="33.8" y="552" fill="#f38ba8" textLength="687.3" lengthAdjust="spacingAndGlyphs">✗ ERROR [Threat list] secure-login-verify.example is on a threat list (demo threat list</text>
+<text x="65.4" y="570" fill="#f38ba8" textLength="379.2" lengthAdjust="spacingAndGlyphs">(synthetic)). The creative sends visitors there.</text>
+<text x="33.8" y="588" fill="#bac2de" textLength="758.4" lengthAdjust="spacingAndGlyphs">· INFO [Behaviour] The code looks obfuscated (4 uses of eval, atob, fromCharCode, hex strings or</text>
+<text x="65.4" y="606" fill="#bac2de" textLength="734.7" lengthAdjust="spacingAndGlyphs">similar). Minified ad libraries do some of this; malicious creatives do a lot of it to hide a</text>
+<text x="65.4" y="624" fill="#bac2de" textLength="387.1" lengthAdjust="spacingAndGlyphs">redirect. [read from the source] [judgement call]</text>
+<text x="18.0" y="660" fill="#cba6f7" textLength="165.9" lengthAdjust="spacingAndGlyphs">Where it sends people</text>
+<text x="33.8" y="678" fill="#bac2de" textLength="687.3" lengthAdjust="spacingAndGlyphs">forced, no click: https://claim-prize-now.example/win?id=7731  →  https://secure-login-</text>
+<text x="65.4" y="696" fill="#bac2de" textLength="173.8" lengthAdjust="spacingAndGlyphs">verify.example/account</text>
+<text x="33.8" y="714" fill="#bac2de" textLength="513.5" lengthAdjust="spacingAndGlyphs">forced, no click: https://claim-prize-now.example/spin?src=banner</text>
+<text x="33.8" y="732" fill="#bac2de" textLength="553.0" lengthAdjust="spacingAndGlyphs">on click: https://click.brightpath-ads.example/c?to=fabrikam-prizes  →</text>
+<text x="65.4" y="750" fill="#bac2de" textLength="616.2" lengthAdjust="spacingAndGlyphs">https://go.shadyads.example/r?k=fp  →  https://claim-prize-now.example/landing</text>
+<text x="18.0" y="786" fill="#bac2de" textLength="584.6" lengthAdjust="spacingAndGlyphs">Checked 7 hosts against: demo threat list (synthetic) (3 hosts) · 5 hit(s)</text>
+<text x="18.0" y="822" fill="#cba6f7" textLength="110.6" lengthAdjust="spacingAndGlyphs">Block list (3)</text>
+<text x="33.8" y="840" fill="#bac2de" textLength="600.4" lengthAdjust="spacingAndGlyphs">shadyads.example             on a threat list (demo threat list (synthetic))</text>
+<text x="33.8" y="858" fill="#bac2de" textLength="758.4" lengthAdjust="spacingAndGlyphs">claim-prize-now.example      on a threat list (demo threat list (synthetic)); target of a forced</text>
+<text x="65.4" y="876" fill="#bac2de" textLength="553.0" lengthAdjust="spacingAndGlyphs">redirect or pop-up; landing page of an unsafe creative (auto redirect)</text>
+<text x="33.8" y="894" fill="#bac2de" textLength="758.4" lengthAdjust="spacingAndGlyphs">secure-login-verify.example  on a threat list (demo threat list (synthetic)); target of a forced</text>
+<text x="65.4" y="912" fill="#bac2de" textLength="142.2" lengthAdjust="spacingAndGlyphs">redirect or pop-up</text>
+</g>
+</svg>
