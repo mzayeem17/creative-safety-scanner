@@ -1,0 +1,87 @@
+[project]
+name = "creative-safety-scanner"
+version = "0.1.0"
+description = "Creative safety scanner: renders an ad creative or tag in a sandboxed browser, records its network calls, flags auto-redirects, pop-ups, heavy-ad violations and insecure calls, checks landing domains against malware and phishing lists, and writes a block list for Google Ad Manager or SpringServe. CLI, Python API and MCP server."
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Mohttashim Zayeem Chekan" }]
+requires-python = ">=3.11"
+keywords = ["malvertising", "ad-quality", "creative", "redirect", "heavy-ads", "block-list", "adops", "google-ad-manager", "springserve", "mcp"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Internet :: WWW/HTTP",
+    "Topic :: Office/Business",
+]
+dependencies = [
+    "httpx==0.29.0",
+    "mcp==2.3.0",
+    "pydantic==2.14.4",
+    "publicsuffixlist==1.1.2.20261206",
+    "typer==0.29.3",
+]
+
+[project.optional-dependencies]
+render = ["playwright==1.65.3"]
+
+[project.scripts]
+creative-safety-scanner = "creative_safety_scanner.cli:app"
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "creative_safety_scanner"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003"]  # en dashes, arrows and × are intentional in messages
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501"]  # inline fixtures
+"src/creative_safety_scanner/analyze.py" = ["E501"]  # finding messages are prose
+"src/creative_safety_scanner/static.py" = ["E501"]
+"src/creative_safety_scanner/sandbox.py" = ["E501"]  # the injected script
+"src/creative_safety_scanner/demo.py" = ["E501"]  # inline creatives
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["publicsuffixlist", "publicsuffixlist.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["creative_safety_scanner.cli", "creative_safety_scanner.server"]
+disallow_untyped_decorators = false
+
+[[tool.mypy.overrides]]
+module = ["playwright", "playwright.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "live: uses the real web; skipped by default",
+    "browser: renders in a real headless Chromium (needs the render extra); skipped by default",
+]
+addopts = "-m 'not live and not browser'"
+
+[tool.coverage.run]
+source = ["creative_safety_scanner"]
+branch = true
+
+[dependency-groups]
+dev = [
+    "mypy==2.4.1",
+    "playwright==1.65.3",
+    "pytest==9.2.0",
+    "pytest-cov==7.1.0",
+    "ruff==0.17.6",
+]
