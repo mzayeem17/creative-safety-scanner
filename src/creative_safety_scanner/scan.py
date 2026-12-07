@@ -13,7 +13,9 @@ from creative_safety_scanner.demo import demo, demo_http, demo_threats, demo_tra
 from creative_safety_scanner.domains import host_of
 from creative_safety_scanner.landing import follow_all
 from creative_safety_scanner.models import InputKind, Report, Trace
-from creative_safety_scanner.sandbox import SandboxError, is_private_host, render_async
+from creative_safety_scanner.netguard import Resolver, system_resolver
+from creative_safety_scanner.safefetch import stream_public
+from creative_safety_scanner.sandbox import SandboxError, render_async
 from creative_safety_scanner.static import StaticResult, scan_source
 from creative_safety_scanner.threats import ThreatChecker
 
@@ -58,11 +60,9 @@ def load_creative(value: str, *, name: str = "") -> Creative:
     return Creative("html" if full else "tag", text, label)
 
 
-def _fetch_source(url: str, http: httpx.Client, allow_private: bool) -> str | None:
-    if is_private_host(host_of(url)) and not allow_private:
-        return None
+def _fetch_source(url: str, http: httpx.Client, allow_private: bool, resolve: Resolver | None = None) -> str | None:
     try:
-        with http.stream("GET", url, follow_redirects=True) as res:
+        with stream_public(http, url, resolve=resolve, allow_private=allow_private) as res:
             if res.status_code >= 400:
                 return None
             body = bytearray()
@@ -100,6 +100,8 @@ async def scan_async(
     c = load_creative(creative) if isinstance(creative, str) else creative
     own_http = http is None
     client = http or (demo_http(c.demo) if c.demo else httpx.Client(timeout=10))
+    # Host names are looked up only on the real network: an injected or demo client serves made-up names.
+    resolve = system_resolver if (own_http and not c.demo) else None
     checker = threats
     if checker is None and c.demo:
         checker = ThreatChecker([demo_threats()])
@@ -114,7 +116,7 @@ async def scan_async(
 
         source = c.source if c.kind != "url" else None
         if c.kind == "url" and not offline:
-            source = await asyncio.to_thread(_fetch_source, c.source, client, allow_private)
+            source = await asyncio.to_thread(_fetch_source, c.source, client, allow_private, resolve)
         static: StaticResult | None = scan_source(source) if source else None
 
         trace, recorded = None, False
@@ -135,10 +137,10 @@ async def scan_async(
                 fake_web=d.web if d else None,
             )
             if follow and not offline:
-                trace.chains = await asyncio.to_thread(follow_all, click_urls(trace, static), client)
+                trace.chains = await asyncio.to_thread(follow_all, click_urls(trace, static), client, resolve=resolve)
         chains = None
         if trace is None and static is not None and follow and not offline:
-            chains = await asyncio.to_thread(follow_all, static.landing, client)
+            chains = await asyncio.to_thread(follow_all, static.landing, client, resolve=resolve)
         if trace is None and static is None:
             raise ValueError(f"The creative at {c.source} could not be fetched, so there is nothing to read.")
         report = analyze(trace, static=static, threats=checker, chains=chains, name=c.name, recorded=recorded)

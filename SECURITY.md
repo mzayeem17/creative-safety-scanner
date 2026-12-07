@@ -11,9 +11,9 @@ The scanner runs untrusted ad code in headless Chromium. It limits what that cod
 - A fresh browser context for every scan: no cookies, storage or sign-ins, and it is thrown away afterwards.
 - Chromium's own sandbox stays on.
 - A navigation of the whole page and every new window is recorded and cancelled. The landing page is never opened.
-- Requests to `localhost` and private, loopback, link-local and reserved IP addresses are refused and reported, unless you pass `--allow-private`. A public hostname that resolves to an internal address is not caught.
+- Requests to `localhost`, local-network names and private, loopback, link-local and reserved addresses are refused and reported, unless you pass `--allow-private`. Host names are looked up, and one that resolves to such an address is refused too. This covers the creative's requests and WebSockets in the browser, and the scanner's own fetches (the tag URL, the click chain, threat-list feeds), which also check every redirect hop and the address they actually connected to.
 - Downloads, permission prompts, clipboard access and dialogs are recorded and denied or dismissed.
-- `--offline` blocks every request the creative makes.
+- `--offline` blocks every request the creative makes, WebSockets included.
 
 It is not a malware lab. A browser exploit would run with the permissions of the user who started the scan. **For a sample you already believe is malicious, run the scanner in a disposable VM or container, as an unprivileged user**, or use `--static`, which reads the source and runs nothing.
 
@@ -32,3 +32,5 @@ It is not a malware lab. A browser exploit would run with the permissions of the
 ## The MCP server
 
 All three tools are read-only. `scan_creative` and `build_block_list` read the file paths they are given with the permissions of the user running the server, and render what they are given. Do not expose the server to people who should not read files or start a browser on that machine.
+
+Over MCP the file path comes from a model, so the tools read a local file only if it looks like a creative (`.html`, `.htm`, `.js`, `.txt`, `.json`) or a list (`.txt`, `.csv`, `.tsv`, `.list`, `.hosts`), is of sane size, and is not a hidden file or inside a hidden folder. The command line reads whatever path you type.

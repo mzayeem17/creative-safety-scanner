@@ -21,6 +21,8 @@ import httpx
 
 from creative_safety_scanner.domains import host_of, parents
 from creative_safety_scanner.models import ThreatCheck
+from creative_safety_scanner.netguard import system_resolver
+from creative_safety_scanner.safefetch import stream_public
 
 SAFE_BROWSING_URL = "https://safebrowsing.googleapis.com/v5/urls:search"
 URLHAUS_URL = "https://urlhaus-api.abuse.ch/v1/host/"
@@ -116,7 +118,7 @@ class ThreatChecker:
     @property
     def client(self) -> httpx.Client:
         if self._client is None:
-            self._client = httpx.Client(timeout=20, follow_redirects=True, headers={"User-Agent": USER_AGENT})
+            self._client = httpx.Client(timeout=20, follow_redirects=False, headers={"User-Agent": USER_AGENT})
         return self._client
 
     def close(self) -> None:
@@ -143,7 +145,8 @@ class ThreatChecker:
         cached = cache / f"feed-{hashlib.sha256(src.encode()).hexdigest()[:24]}.txt" if cache else None
         if cached and cached.is_file() and time.time() - cached.stat().st_mtime < FEED_TTL_S:
             return parse_list(cached.read_text("utf-8", "replace"), name)
-        with self.client.stream("GET", src) as res:
+        resolve = system_resolver if self._own_client else None
+        with stream_public(self.client, src, resolve=resolve) as res:
             res.raise_for_status()
             body = bytearray()
             for chunk in res.iter_bytes():

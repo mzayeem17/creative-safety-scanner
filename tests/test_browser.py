@@ -123,3 +123,24 @@ def test_url_creative_and_frame_redirect() -> None:
     assert trace.source_url == tag and [n.target for n in trace.navigations] == ["frame"]
     assert {r.url for r in trace.requests} == set(web)
     assert "frame-redirect" in codes(analyze(trace))
+
+
+SOCKETS = """<script>
+new WebSocket('wss://feed.tracker.example/live');
+new WebSocket('ws://127.0.0.1:9/local');
+new WebSocket('ws://printer.local/x');
+</script>"""
+
+
+def test_websockets_do_not_escape_an_offline_scan() -> None:
+    trace = render(SOCKETS, fake_web={}, duration_s=1.5, click=False)
+    sockets = {r.url: r.failed for r in trace.requests if r.resource_type == "websocket"}
+    assert sockets["wss://feed.tracker.example/live"] == "blocked: offline scan"
+    assert sockets["ws://127.0.0.1:9/local"] == "blocked: private network"
+    assert sockets["ws://printer.local/x"] == "blocked: private network"
+
+
+def test_websockets_are_reported() -> None:
+    report = analyze(render(SOCKETS, fake_web={}, duration_s=1.5, click=False))
+    assert {"insecure-websocket", "private-network-call"} <= codes(report)
+    assert "tracker.example" in {d.domain for d in report.domains}

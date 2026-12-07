@@ -3,6 +3,7 @@ nothing is changed in any ad server, and the block list is text for a person to 
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 from mcp.server.mcpserver import MCPServer
@@ -12,6 +13,7 @@ from creative_safety_scanner import __version__
 from creative_safety_scanner.blocklist import FORMATS, build_block_list, format_block_list, how_to_use
 from creative_safety_scanner.demo import DEMOS, demo_threats
 from creative_safety_scanner.domains import host_of, root_domain
+from creative_safety_scanner.localfiles import looks_like_path, refusal
 from creative_safety_scanner.sandbox import SandboxError
 from creative_safety_scanner.scan import load_creative, scan_async
 from creative_safety_scanner.threats import ThreatChecker
@@ -41,6 +43,18 @@ Creative safety scanner: runs an ad creative or tag in a sandboxed headless brow
 _READ_ONLY = ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=False, open_world_hint=True)
 
 
+CREATIVE_FILES = (".html", ".htm", ".js", ".txt", ".json")
+LIST_FILES = (".txt", ".csv", ".tsv", ".list", ".hosts")
+
+
+def _file_refusal(creatives: list[str], threat_lists: list[str] | None) -> str | None:
+    """Paths here come from a model, so only creative-like and list-like files are read (see localfiles)."""
+    for value, suffixes in [(c, CREATIVE_FILES) for c in creatives] + [(t, LIST_FILES) for t in threat_lists or []]:
+        if looks_like_path(value) and (why := refusal(Path(value), suffixes)):
+            return f"Refused to read {why}."
+    return None
+
+
 def _checker(threat_lists: list[str] | None) -> ThreatChecker | None:
     checker = ThreatChecker.from_sources(threat_lists)
     return checker if (checker.sources or checker.errors) else None
@@ -67,6 +81,8 @@ async def scan_creative_tool(
     threat_lists: files or https feeds of bad domains to check against, on top of the configured ones.
     include_domains: return the per-domain table.
     """
+    if why := _file_refusal([creative], threat_lists):
+        return {"verdict": f"Not scanned: {why}", "ok": False}
     checker = _checker(threat_lists)
     try:
         report, _ = await scan_async(
@@ -93,6 +109,8 @@ def check_domains_tool(domains: list[str], threat_lists: list[str] | None = None
     domains: domains or URLs. Prefix one with demo: (demo:claim-prize-now.example) to use the synthetic list.
     threat_lists: files or https feeds to check against, on top of the configured ones.
     """
+    if why := _file_refusal([], threat_lists):
+        return {"verdict": f"Not checked: {why}", "ok": False}
     is_demo = any(d.lower().startswith("demo:") for d in domains)
     wanted = [d[5:] if d.lower().startswith("demo:") else d for d in domains]
     checker = ThreatChecker.from_sources(threat_lists, use_env=not is_demo)
@@ -137,6 +155,8 @@ async def build_block_list_tool(
     fmt = format.lower()
     if fmt not in FORMATS:
         return {"verdict": f"Not built: format must be one of {', '.join(FORMATS)}.", "ok": False}
+    if why := _file_refusal(creatives, threat_lists):
+        return {"verdict": f"Not built: {why}", "ok": False}
     checker = _checker(threat_lists)
     reports = []
     try:
