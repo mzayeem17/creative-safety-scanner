@@ -37,13 +37,12 @@ It runs three ways: as a command-line tool, as a Python library, and as an MCP s
 
 ## 60-second quick start (demo mode: no credentials, no network, no browser)
 
+It is on [PyPI](https://pypi.org/project/creative-safety-scanner/), so there is nothing to clone. `uvx` comes with [uv](https://docs.astral.sh/uv/) and runs the tool in its own environment. If you prefer pip: `pip install creative-safety-scanner`, then run the same commands without `uvx`.
+
 ```bash
-git clone https://github.com/mzayeem17/creative-safety-scanner.git
-cd creative-safety-scanner
-uv sync
-uv run creative-safety-scanner scan demo:malicious
-uv run creative-safety-scanner scan demo:heavy demo:clean
-uv run creative-safety-scanner blocklist demo:malicious demo:heavy demo:clean --format gam
+uvx creative-safety-scanner scan demo:malicious
+uvx creative-safety-scanner scan demo:heavy demo:clean
+uvx creative-safety-scanner blocklist demo:malicious demo:heavy demo:clean --format gam
 ```
 
 Demo mode reads three synthetic creatives from fictional advertisers on `*.example` hosts, with a recording of their sandbox run, so it needs no browser. The first command starts with:
@@ -80,22 +79,25 @@ shadyads.example
 Rendering needs Chromium, which is a separate one-time download (about 150 MB):
 
 ```bash
-uv run playwright install chromium
+uv tool install 'creative-safety-scanner[render]'      # the scanner plus its browser driver
+uvx --from 'creative-safety-scanner[render]' playwright install chromium
 ```
+
+With pip: `pip install 'creative-safety-scanner[render]'`, then `playwright install chromium`.
 
 Then:
 
 ```bash
-uv run creative-safety-scanner scan creative.html                     # an HTML creative or a tag saved to a file
-uv run creative-safety-scanner scan "https://ads.example/tag?id=1"    # a tag URL
-pbpaste | uv run creative-safety-scanner scan -                       # a tag from the clipboard
-uv run creative-safety-scanner scan *.html --block-list gam           # many at once, with a block list
-uv run creative-safety-scanner scan creative.html --static            # read the code only, run nothing
+creative-safety-scanner scan creative.html                     # an HTML creative or a tag saved to a file
+creative-safety-scanner scan "https://ads.example/tag?id=1"    # a tag URL
+pbpaste | creative-safety-scanner scan -                       # a tag from the clipboard
+creative-safety-scanner scan *.html --block-list gam           # many at once, with a block list
+creative-safety-scanner scan creative.html --static            # read the code only, run nothing
 ```
 
 The exit code is 0 when every creative is safe or only needs a review, 1 when one is unsafe or fails a check, and 2 for a bad argument.
 
-To see a demo creative run in the real sandbox instead of its recording: `uv run creative-safety-scanner scan demo:malicious --live`.
+To see a demo creative run in the real sandbox instead of its recording: `creative-safety-scanner scan demo:malicious --live`.
 
 **Scanning a live tag counts.** The creative's requests go out from your IP address, so the ad server records an impression, and following the click can record a click. Use `--offline` to let nothing out, `--no-follow` to leave the click URL alone, or `--static` to run nothing. For a sample you already believe is malicious, read [SECURITY.md](SECURITY.md) first.
 
@@ -185,8 +187,10 @@ Three read-only tools: `scan_creative`, `check_domains` and `build_block_list`.
 Claude Code:
 
 ```bash
-claude mcp add creative-safety-scanner -- uv run --directory /path/to/creative-safety-scanner creative-safety-scanner serve
+claude mcp add creative-safety-scanner -- uvx --from 'creative-safety-scanner[render]' creative-safety-scanner serve
 ```
+
+The `[render]` part adds the browser driver, so Claude can run a creative and not only read its code. Download Chromium once, as shown above.
 
 Claude Desktop (`claude_desktop_config.json`):
 
@@ -194,8 +198,8 @@ Claude Desktop (`claude_desktop_config.json`):
 {
   "mcpServers": {
     "creative-safety-scanner": {
-      "command": "uv",
-      "args": ["run", "--directory", "/path/to/creative-safety-scanner", "creative-safety-scanner", "serve"]
+      "command": "uvx",
+      "args": ["--from", "creative-safety-scanner[render]", "creative-safety-scanner", "serve"]
     }
   }
 }
@@ -212,11 +216,13 @@ Then ask: *"Scan demo:malicious and tell me what to block"* or *"Scan the tags i
 | `URLHAUS_AUTH_KEY` | Also ask [URLhaus](https://urlhaus-api.abuse.ch/) (abuse.ch) about each host. |
 | `CSS_CACHE_DIR` | Where feeds are cached. |
 
-Set them in your shell, or copy `.env.example` to `.env` and run `uv run --env-file .env creative-safety-scanner ...`. With no list and no key, the scan still runs and says that domains were not checked. Keys are sent in headers and never appear in output.
+Set them in your shell, or put them in a `.env` file (template: [`.env.example`](.env.example)) and run `uvx --env-file .env creative-safety-scanner ...`. With no list and no key, the scan still runs and says that domains were not checked. Keys are sent in headers and never appear in output.
 
 ## Development
 
 ```bash
+git clone https://github.com/mzayeem17/creative-safety-scanner.git
+cd creative-safety-scanner
 uv sync
 uv run playwright install chromium
 uv run pytest                    # fast tests, no browser
