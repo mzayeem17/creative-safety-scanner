@@ -5,7 +5,7 @@ test page, the way an ad server delivers a display creative. Nothing it tries is
 navigations of the page are recorded and cancelled, `window.open` is recorded and returns nothing, dialogs are
 dismissed, downloads are refused, permission prompts are denied, and calls to private networks are blocked.
 
-Playwright is an optional dependency (`uv sync --extra render`), imported only when a render is asked for.
+Playwright is an optional dependency (the `render` extra), imported only when a render is asked for.
 """
 
 from __future__ import annotations
@@ -137,6 +137,18 @@ def wrap_creative(source: str) -> str:
     return source if head.startswith(("<!doctype", "<html")) else _WRAP.format(body=source)
 
 
+CHROMIUM_HINT = (
+    "Download it once with: playwright install chromium "
+    "(with uvx: uvx --from 'creative-safety-scanner[render]' playwright install chromium; "
+    "from a clone: uv run playwright install chromium)"
+)
+DRIVER_HINT = (
+    "Rendering needs the browser driver, an optional extra. Install it with: "
+    "pip install 'creative-safety-scanner[render]' (or: uv tool install 'creative-safety-scanner[render]'; "
+    "from a clone: uv sync --extra render). Then download Chromium. " + CHROMIUM_HINT
+)
+
+
 async def render_async(
     source: str,
     *,
@@ -160,9 +172,7 @@ async def render_async(
         from playwright.async_api import Error as PlaywrightError
         from playwright.async_api import async_playwright
     except ImportError as exc:  # pragma: no cover - depends on the install
-        raise SandboxError(
-            "Rendering needs Playwright. Install it with: uv sync --extra render && uv run playwright install chromium"
-        ) from exc
+        raise SandboxError(DRIVER_HINT) from exc
 
     trace = Trace(name=name, kind=kind, offline=offline, source_bytes=len(source.encode("utf-8", "replace")))
     if kind == "url":
@@ -205,10 +215,7 @@ async def render_async(
                 args=["--allow-running-insecure-content", "--disable-features=AutoupgradeMixedContent,HttpsUpgrades"],
             )
         except PlaywrightError as exc:
-            raise SandboxError(
-                f"Chromium would not start ({str(exc).splitlines()[0]}). Install it with: "
-                "uv run playwright install chromium"
-            ) from exc
+            raise SandboxError(f"Chromium would not start ({str(exc).splitlines()[0]}). {CHROMIUM_HINT}") from exc
         try:
             trace.browser = f"Chromium {browser.version} (headless)"
             context = await browser.new_context(

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.1.3 (2026-12-09)
+
+- When the browser driver or Chromium is missing, the message now says how to install it from PyPI (`pip install 'creative-safety-scanner[render]'`, then `playwright install chromium`), as well as from a clone.
+- README: install from PyPI.
+
 ## v0.1.0 (2026-12-07)
 
 First release.

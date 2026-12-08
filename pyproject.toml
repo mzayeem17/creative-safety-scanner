@@ -1,6 +1,6 @@
 [project]
 name = "creative-safety-scanner"
-version = "0.1.2"
+version = "0.1.3"
 description = "Creative safety scanner: renders an ad creative or tag in a sandboxed browser, records its network calls, flags auto-redirects, pop-ups, heavy-ad violations and insecure calls, checks landing domains against malware and phishing lists, and writes a block list for Google Ad Manager or SpringServe. CLI, Python API and MCP server."
 readme = "README.md"
 license = "MIT"

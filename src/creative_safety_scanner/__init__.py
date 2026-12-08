@@ -8,7 +8,7 @@ from creative_safety_scanner.scan import Creative, load_creative, scan, scan_asy
 from creative_safety_scanner.static import scan_source
 from creative_safety_scanner.threats import ThreatChecker, ThreatList, parse_list
 
-__version__ = "0.1.2"
+__version__ = "0.1.3"
 
 __all__ = [
     "BlockList",
