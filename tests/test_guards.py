@@ -120,3 +120,18 @@ async def test_mcp_tools_still_read_creatives_and_lists(tmp_path: Path) -> None:
     out = await scan_creative_tool(str(creative), static_only=True, threat_lists=[str(lists)])
     assert out.get("ok") is not False or "Refused" not in out["verdict"]
     assert check_domains_tool(["shop.example"], threat_lists=[str(lists)])["ok"] is False
+
+
+def test_missing_browser_driver_says_how_to_install_it(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Installed from PyPI without the extra, the hint must name the extra, not only the clone command."""
+    import asyncio
+    import sys
+
+    from creative_safety_scanner.sandbox import SandboxError, render_async
+
+    monkeypatch.setitem(sys.modules, "playwright.async_api", None)
+    with pytest.raises(SandboxError) as err:
+        asyncio.run(render_async("<p>hi</p>"))
+    message = str(err.value)
+    assert "creative-safety-scanner[render]" in message
+    assert "playwright install chromium" in message
