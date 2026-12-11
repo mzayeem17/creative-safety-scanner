@@ -251,4 +251,4 @@ If a creative is rated wrongly or a behaviour is missed, please [open an issue](
 
 ## License
 
-MIT © Mohttashim Zayeem Chekan. OpenAds by Zayeem.
+MIT. OpenAds by Zayeem.
